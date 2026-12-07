@@ -817,7 +817,7 @@ bool CDialogDarkModeSupport::SetControlDarkTheme(HWND hwnd, bool fDark)
 			&& SetWindowDarkTheme(cbi.hwndList, fDark);
 
 		if (fDropDown)
-			::SendMessage(hwnd, CB_SETEDITSEL, SelStart, SelEnd);
+			::SendMessage(hwnd, CB_SETEDITSEL, 0, MAKELPARAM(SelStart, SelEnd));
 
 		return fOK;
 	}
