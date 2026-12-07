@@ -253,7 +253,7 @@ static void ELARow(
 	pTopBuf[13] = pTopBuf[14] = pTopBuf[15] = pSrcT[0];
 	pBottomBuf[13] = pBottomBuf[14] = pBottomBuf[15] = pSrcB[0];
 
-	for (uint32_t x = 0; x < wr; ++x) {
+	for (uint32_t x = 0; x < Width; ++x) {
 		pTopBuf[x+16] = pSrcT[x];
 		pBottomBuf[x+16] = pSrcB[x];
 	}
@@ -272,7 +272,7 @@ static void ELARow(
 	}
 
 	pTopBuf[wr + 16] = pTopBuf[wr + 17] = pTopBuf[wr + 18] = pTopBuf[wr + 15];
-	pTopBuf[wr + 16] = pTopBuf[wr + 17] = pBottomBuf[wr + 18] = pBottomBuf[wr + 15];
+	pBottomBuf[wr + 16] = pBottomBuf[wr + 17] = pBottomBuf[wr + 18] = pBottomBuf[wr + 15];
 
 	ELA_Score(pElaBuf, pTopBuf, pBottomBuf, Width);
 	ELA_Result(pDst, pElaBuf, Width);
@@ -616,6 +616,8 @@ static void ELAPlane(
 	size_t BufferSize = (12 * w16 + 4) * 16;
 	__declspec(align(16)) uint8_t Buffer[BUFFER_SIZE];
 	uint8_t *pELABuffer = (BufferSize <= BUFFER_SIZE) ? Buffer : (uint8_t*)_aligned_malloc(BufferSize, 16);
+	if (!pELABuffer)
+		return;
 
 	const uint32_t Field = fTopFiled ? 0 : 1;
 	uint8_t * restrict q = pDst;
