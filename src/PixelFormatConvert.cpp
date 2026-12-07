@@ -296,7 +296,7 @@ bool UpsampleI420pToI422(
 	uint8_t * restrict pDst, ptrdiff_t DstPitch,
 	const uint8_t * restrict pSrc, ptrdiff_t SrcPitch)
 {
-	if (Width <= 0 || Height <= 0 || !pDst || !pSrc)
+	if (Width <= 0 || (Width & 1) || Height < 2 || (Height & 1) || !pDst || !pSrc)
 		return false;
 
 	const int HalfWidth = Width >> 1;
@@ -419,7 +419,7 @@ bool UpsampleI420iToI422(
 	uint8_t * restrict pDst, ptrdiff_t DstPitch,
 	const uint8_t * restrict pSrc, ptrdiff_t SrcPitch)
 {
-	if (Width <= 0 || Height <= 0 || !pDst || !pSrc)
+	if (Width <= 0 || (Width & 1) || Height < 4 || (Height & 3) || !pDst || !pSrc)
 		return false;
 
 	const int HalfWidth = Width >> 1;
