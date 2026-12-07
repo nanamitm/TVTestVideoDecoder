@@ -698,7 +698,7 @@ void CMpeg2DecoderDXVA2::GetQmatrixData(DXVA_QmatrixData *pQmatrix)
 
 void CMpeg2DecoderDXVA2::Slice(mpeg2dec_t *mpeg2dec, int code, const uint8_t *buffer, int bytes)
 {
-	if (m_SliceCount >= MAX_SLICE)
+	if (m_SliceCount >= MAX_SLICE || bytes <= 0)
 		return;
 
 	if (m_SliceDataSize + 4 + bytes > m_SliceBufferSize) {
@@ -731,10 +731,15 @@ void CMpeg2DecoderDXVA2::Slice(mpeg2dec_t *mpeg2dec, int code, const uint8_t *bu
 	int quantizer_scale_code = bitstream_ubits(&bitstream, 5);
 	bitstream_dumpbits(&bitstream, 5);
 	Offset += 5;
+	const int TotalBits = bytes * 8;
 	for (;;) {
+		if (Offset >= TotalBits)
+			return;
 		Offset++;
 		if (!(bitstream.buf & 0x80000000))
 			break;
+		if (Offset + 8 > TotalBits)
+			return;
 		bitstream_dumpbits(&bitstream, 9);
 		bitstream_needbits(&bitstream);
 		Offset += 8;
