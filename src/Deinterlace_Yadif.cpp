@@ -394,37 +394,44 @@ CDeinterlacer::FrameStatus CDeinterlacer_Yadif::GetFrame(
 	CFrameBuffer *pDstBuffer, const CFrameBuffer *pSrcBuffer,
 	bool fTopFieldFirst, int Field)
 {
-	if (m_Frames[0] != nullptr
-			&& (pSrcBuffer->m_Width != m_Frames[0]->m_Width
-			 || pSrcBuffer->m_Height != m_Frames[0]->m_Height)) {
-		Finalize();
-	}
-
-	if (!m_Frames[0] || !m_Frames[1] || !m_Frames[2]) {
-		CFrameBuffer *pFrame = new CFrameBuffer;
-
-		if (!pFrame->Allocate(pSrcBuffer->m_Width, pSrcBuffer->m_Height)) {
-			return FRAME_SKIP;
+	if (Field == 0) {
+		if (m_Frames[0] != nullptr
+				&& (pSrcBuffer->m_Width != m_Frames[0]->m_Width
+				 || pSrcBuffer->m_Height != m_Frames[0]->m_Height)) {
+			Finalize();
 		}
 
-		CopyFrameBuffer(pFrame, pSrcBuffer);
+		if (!m_Frames[0] || !m_Frames[1] || !m_Frames[2]) {
+			CFrameBuffer *pFrame = new CFrameBuffer;
 
-		for (int i = 0; ; i++) {
-			if (!m_Frames[i]) {
-				m_Frames[i] = pFrame;
-				break;
+			if (!pFrame->Allocate(pSrcBuffer->m_Width, pSrcBuffer->m_Height)) {
+				delete pFrame;
+				return FRAME_SKIP;
 			}
-		}
 
-		if (!m_Frames[2]) {
-			return m_Frames[1] ? FRAME_PENDING : FRAME_SKIP;
+			CopyFrameBuffer(pFrame, pSrcBuffer);
+
+			for (int i = 0; ; i++) {
+				if (!m_Frames[i]) {
+					m_Frames[i] = pFrame;
+					break;
+				}
+			}
+
+			if (!m_Frames[2]) {
+				return m_Frames[1] ? FRAME_PENDING : FRAME_SKIP;
+			}
+		} else {
+			CFrameBuffer *pFrame = m_Frames[0];
+			m_Frames[0] = m_Frames[1];
+			m_Frames[1] = m_Frames[2];
+			m_Frames[2] = pFrame;
+			CopyFrameBuffer(pFrame, pSrcBuffer);
 		}
 	} else {
-		CFrameBuffer *pFrame = m_Frames[0];
-		m_Frames[0] = m_Frames[1];
-		m_Frames[1] = m_Frames[2];
-		m_Frames[2] = pFrame;
-		CopyFrameBuffer(pFrame, pSrcBuffer);
+		if (!m_Frames[0] || !m_Frames[1] || !m_Frames[2]) {
+			return FRAME_SKIP;
+		}
 	}
 
 	const bool fTFF = !!(m_Frames[1]->m_Flags & FRAME_FLAG_TOP_FIELD_FIRST);
