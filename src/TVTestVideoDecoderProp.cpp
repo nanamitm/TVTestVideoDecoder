@@ -86,26 +86,26 @@ HRESULT CTVTestVideoDecoderProp::OnDisconnect()
 {
 	if (m_Decoder) {
 		if (m_fInitialized) {
-		m_Decoder->SetEnableDeinterlace(m_OldSettings.fEnableDeinterlace);
-		m_Decoder->SetDeinterlaceMethod(m_OldSettings.DeinterlaceMethod);
-		m_Decoder->SetAdaptProgressive(m_OldSettings.fAdaptProgressive);
-		m_Decoder->SetAdaptTelecine(m_OldSettings.fAdaptTelecine);
-		m_Decoder->SetInterlacedFlag(m_OldSettings.fSetInterlacedFlag);
-		m_Decoder->SetBrightness(m_OldSettings.Brightness);
-		m_Decoder->SetContrast(m_OldSettings.Contrast);
-		m_Decoder->SetHue(m_OldSettings.Hue);
-		m_Decoder->SetSaturation(m_OldSettings.Saturation);
-		m_Decoder->SetNumThreads(m_OldSettings.NumThreads);
-		m_Decoder->SetEnableDXVA2(m_OldSettings.fEnableDXVA2);
+			m_Decoder->SetEnableDeinterlace(m_OldSettings.fEnableDeinterlace);
+			m_Decoder->SetDeinterlaceMethod(m_OldSettings.DeinterlaceMethod);
+			m_Decoder->SetAdaptProgressive(m_OldSettings.fAdaptProgressive);
+			m_Decoder->SetAdaptTelecine(m_OldSettings.fAdaptTelecine);
+			m_Decoder->SetInterlacedFlag(m_OldSettings.fSetInterlacedFlag);
+			m_Decoder->SetBrightness(m_OldSettings.Brightness);
+			m_Decoder->SetContrast(m_OldSettings.Contrast);
+			m_Decoder->SetHue(m_OldSettings.Hue);
+			m_Decoder->SetSaturation(m_OldSettings.Saturation);
+			m_Decoder->SetNumThreads(m_OldSettings.NumThreads);
+			m_Decoder->SetEnableDXVA2(m_OldSettings.fEnableDXVA2);
 
-		ITVTestVideoDecoder2 *pDecoder2;
-		if (SUCCEEDED(m_Decoder->QueryInterface(IID_PPV_ARGS(&pDecoder2)))) {
-			pDecoder2->SetEnableD3D11(m_OldSettings.fEnableD3D11);
-			pDecoder2->SetNumQueueFrames(m_OldSettings.NumQueueFrames);
-			pDecoder2->Release();
-		}
+			ITVTestVideoDecoder2 *pDecoder2;
+			if (SUCCEEDED(m_Decoder->QueryInterface(IID_PPV_ARGS(&pDecoder2)))) {
+				pDecoder2->SetEnableD3D11(m_OldSettings.fEnableD3D11);
+				pDecoder2->SetNumQueueFrames(m_OldSettings.NumQueueFrames);
+				pDecoder2->Release();
+			}
 
-		m_Decoder->SaveOptions();
+			m_Decoder->SaveOptions();
 		}
 
 		m_Decoder.Release();
