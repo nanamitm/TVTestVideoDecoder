@@ -38,6 +38,8 @@ static void EnableDlgItems(HWND hDlg, int FirstID, int LastID, bool fEnable)
 
 CTVTestVideoDecoderProp::CTVTestVideoDecoderProp(LPUNKNOWN lpunk, HRESULT *phr)
 	: CBasePropertyPage(L"TVTestVideoDecoderProp", lpunk, IDD_PROP, IDS_PROP_TITLE)
+	, m_OldSettings{}
+	, m_NewSettings{}
 	, m_fInitialized(false)
 {
 	if (phr)
@@ -83,6 +85,7 @@ HRESULT CTVTestVideoDecoderProp::OnConnect(IUnknown *pUnknown)
 HRESULT CTVTestVideoDecoderProp::OnDisconnect()
 {
 	if (m_Decoder) {
+		if (m_fInitialized) {
 		m_Decoder->SetEnableDeinterlace(m_OldSettings.fEnableDeinterlace);
 		m_Decoder->SetDeinterlaceMethod(m_OldSettings.DeinterlaceMethod);
 		m_Decoder->SetAdaptProgressive(m_OldSettings.fAdaptProgressive);
@@ -103,6 +106,7 @@ HRESULT CTVTestVideoDecoderProp::OnDisconnect()
 		}
 
 		m_Decoder->SaveOptions();
+		}
 
 		m_Decoder.Release();
 	}
