@@ -602,6 +602,12 @@ mpeg2dec_t * mpeg2_init (void)
 	prev_slice->next_free = NULL;
     }
     mpeg2dec->slice_buf_mutex = mpeg2_mutex_create ();
+    if (!mpeg2dec->slice_buf_mutex && mpeg2dec->thread_pool) {
+	/* the free slice buffer list cannot be shared between threads
+	   without the mutex: decode without threads instead */
+	mpeg2_thread_pool_close (mpeg2dec->thread_pool);
+	mpeg2dec->thread_pool = NULL;
+    }
 #endif /* MEPG2_MT */
 
     memset (mpeg2dec->quantizer_matrix, 0, 4 * 64 * sizeof (uint8_t));
