@@ -117,6 +117,9 @@ STDMETHODIMP CTVTestVideoFrameDecoder::InputStream(const void *pData, SIZE_T Siz
 	}
 
 	const mpeg2_info_t *pInfo = m_pDecoder->GetMpeg2Info();
+	if (!pInfo) {
+		return E_UNEXPECTED;
+	}
 	long DataLength = static_cast<long>(Size);
 
 	while (DataLength >= 0) {
@@ -187,7 +190,16 @@ STDMETHODIMP CTVTestVideoFrameDecoder::InputStream(const void *pData, SIZE_T Siz
 			break;
 
 		case STATE_INVALID:
-			Open(MEDIASUBTYPE_MPEG2_VIDEO);
+			{
+				HRESULT hr = Open(MEDIASUBTYPE_MPEG2_VIDEO);
+				if (FAILED(hr)) {
+					return hr;
+				}
+				pInfo = m_pDecoder->GetMpeg2Info();
+				if (!pInfo) {
+					return E_UNEXPECTED;
+				}
+			}
 			break;
 		}
 	}

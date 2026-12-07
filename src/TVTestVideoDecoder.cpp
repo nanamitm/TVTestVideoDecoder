@@ -809,7 +809,14 @@ HRESULT CTVTestVideoDecoder::Transform(IMediaSample *pIn)
 
 		case STATE_INVALID:
 			DBG_TRACE(TEXT("STATE_INVALID"));
-			InitDecode(false);
+			hr = InitDecode(false);
+			if (FAILED(hr)) {
+				return hr;
+			}
+			pInfo = m_pDecoder->GetMpeg2Info();
+			if (!pInfo) {
+				return E_UNEXPECTED;
+			}
 			break;
 		}
 	}
