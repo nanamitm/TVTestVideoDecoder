@@ -40,6 +40,7 @@ CFrameBuffer::CFrameBuffer()
 	, m_rtStart(0)
 	, m_rtStop(0)
 	, m_Flags(0)
+	, m_Deinterlace(TVTVIDEODEC_DEINTERLACE_WEAVE)
 {
 	for (int i = 0; i < _countof(m_Buffer); i++)
 		m_Buffer[i] = nullptr;
@@ -165,6 +166,7 @@ bool CFrameBuffer::CopyReferenceTo(CFrameBuffer *pBuffer) const
 		pBuffer->m_Buffer[i] = m_Buffer[i];
 	pBuffer->m_pD3D9Surface = m_pD3D9Surface;
 	pBuffer->m_pD3D11Texture = m_pD3D11Texture;
+	pBuffer->m_D3D11TextureArraySlice = m_D3D11TextureArraySlice;
 	pBuffer->m_Subtype = m_Subtype;
 
 	pBuffer->CopyAttributesFrom(this);
