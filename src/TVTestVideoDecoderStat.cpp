@@ -155,7 +155,7 @@ INT_PTR CTVTestVideoDecoderStat::OnReceiveMessage(HWND hwnd, UINT uMsg, WPARAM w
 			if (Stat.Mode != m_Stat.Mode)
 				UpdateMode(Stat.Mode);
 			if (::lstrcmp(Stat.HardwareDecoderInfo.Description, m_Stat.HardwareDecoderInfo.Description) != 0)
-				UpdateDecoderDeviceDescription(m_Stat.HardwareDecoderInfo.Description);
+				UpdateDecoderDeviceDescription(Stat.HardwareDecoderInfo.Description);
 
 			m_Stat = Stat;
 		}
