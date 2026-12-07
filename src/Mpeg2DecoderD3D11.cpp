@@ -300,7 +300,7 @@ HRESULT CMpeg2DecoderD3D11::CreateDecoder()
 
 			for (UINT i = 0; i < ConfigCount; i++) {
 				hr = pVideoDevice->GetVideoDecoderConfig(&DecoderDesc, i, &DecoderConfig);
-				if (DecoderConfig.ConfigBitstreamRaw == 1) {
+				if (SUCCEEDED(hr) && DecoderConfig.ConfigBitstreamRaw == 1) {
 					SelConfig = i;
 					break;
 				}
