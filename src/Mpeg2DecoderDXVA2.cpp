@@ -744,6 +744,8 @@ void CMpeg2DecoderDXVA2::Slice(mpeg2dec_t *mpeg2dec, int code, const uint8_t *bu
 		bitstream_needbits(&bitstream);
 		Offset += 8;
 	}
+	if (Offset >= TotalBits || Offset > 0xFFFF - 4 * 8)	// no macroblock data / wMBbitOffset overflow
+		return;
 
 	DXVA_SliceInfo &SliceInfo = m_SliceInfo[m_SliceCount];
 
