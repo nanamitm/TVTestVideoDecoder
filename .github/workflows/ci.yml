@@ -14,7 +14,7 @@ jobs:
   line-endings:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Check line endings
         run: python3 tools/check-line-endings.py
 
@@ -26,13 +26,13 @@ jobs:
         configuration: [Release, Debug]
         platform: [x64, Win32]
     steps:
-      - uses: actions/checkout@v4
-      - uses: microsoft/setup-msbuild@v2
+      - uses: actions/checkout@v7
+      - uses: microsoft/setup-msbuild@v3
       - name: Build
         run: msbuild src\TVTestVideoDecoder.sln -m -nologo -v:m -p:Configuration=${{ matrix.configuration }} -p:Platform=${{ matrix.platform }}
       - name: Upload TVTestVideoDecoder.ax
         if: matrix.configuration == 'Release'
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: TVTestVideoDecoder-${{ matrix.platform }}
           path: src/${{ matrix.platform }}/Release/TVTestVideoDecoder.ax
