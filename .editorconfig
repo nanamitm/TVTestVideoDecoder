@@ -1,0 +1,20 @@
+root = true
+
+# Line endings: see .gitattributes.
+
+[*]
+end_of_line = crlf
+
+[{.gitignore,doc/License.txt}]
+end_of_line = lf
+
+# Original libmpeg2 sources use LF ...
+[src/libmpeg2/**]
+end_of_line = lf
+
+# ... except the files added for this project.
+[src/libmpeg2/libmpeg2/{idct_sse2.c,motion_comp_sse2.c,thread.h,thread_cpp.cpp,thread_win.c}]
+end_of_line = crlf
+
+[src/libmpeg2/vc++/libmpeg2/**]
+end_of_line = crlf

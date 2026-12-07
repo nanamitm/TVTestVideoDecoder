@@ -1,0 +1,8 @@
+# Line endings
+#
+# Files are stored exactly as committed; Git does not convert them, even
+# when core.autocrlf is set. Keep the existing convention instead:
+#   - CRLF: everything by default
+#   - LF:   the original libmpeg2 sources, .gitignore and doc/License.txt
+# .editorconfig tells editors which one to use for each file.
+* -text
