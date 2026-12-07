@@ -305,6 +305,7 @@ bool CDeinterlacer_DXVA::OpenProcessor(int Width, int Height, const DXVA2_VideoD
 	}
 
 	if (Count == 0) {
+		::CoTaskMemFree(guids);
 		DBG_ERROR(TEXT("Unable to find any video processor devices"));
 		return false;
 	}
@@ -382,6 +383,11 @@ bool CDeinterlacer_DXVA::OpenProcessor(int Width, int Height, const DXVA2_VideoD
 	m_DetailFilterChroma.Level     = GetFilterDefaultValue(DXVA2_DetailFilterChromaLevel);
 	m_DetailFilterChroma.Radius    = GetFilterDefaultValue(DXVA2_DetailFilterChromaRadius);
 	m_DetailFilterChroma.Threshold = GetFilterDefaultValue(DXVA2_DetailFilterChromaThreshold);
+
+	if (m_BackwardRefSamples + m_ForwardRefSamples + 1 > MAX_DEINTERLACE_SURFACES) {
+		DBG_ERROR(TEXT("Too many reference samples (%u + %u)"), m_BackwardRefSamples, m_ForwardRefSamples);
+		return false;
+	}
 
 	const UINT NumSurfaces = m_BackwardRefSamples + m_ForwardRefSamples + 2;
 
