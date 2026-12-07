@@ -20,10 +20,6 @@
  * Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
  */
 
-/*
-    TODO: error handling
-*/
-
 #include "config.h"
 
 #include <inttypes.h>
@@ -134,8 +130,8 @@ thread_pool_t * mpeg2_thread_pool_create (int num_threads)
 	if (num_threads < 1)
 	    num_threads = 1;
     }
-    pool->num_threads = num_threads;
-    pool->threads = (thread_t *) malloc (num_threads * sizeof(thread_t));
+    pool->num_threads = 0;
+    pool->threads = NULL;
     pool->queue_head = NULL;
     pool->queue_tail = NULL;
     pool->free_tasks = NULL;
@@ -145,12 +141,27 @@ thread_pool_t * mpeg2_thread_pool_create (int num_threads)
     pool->stop = 0;
     pool->busy_count = 0;
 
+    if (!pool->queue_event || !pool->finished_event)
+	goto error;
+
+    pool->threads = (thread_t *) malloc (num_threads * sizeof(thread_t));
+    if (!pool->threads)
+	goto error;
+
     for (i = 0; i < num_threads; i++) {
 	pool->threads[i].handle = (HANDLE) _beginthreadex(
 	    NULL, 0, worker_thread, pool, 0, &pool->threads[i].id);
+	if (!pool->threads[i].handle)
+	    goto error;
+	pool->num_threads = i + 1;
     }
 
     return pool;
+
+error:
+    /* the caller decodes without threads when this returns NULL */
+    mpeg2_thread_pool_close (pool);
+    return NULL;
 }
 
 void mpeg2_thread_pool_close (thread_pool_t * pool)
@@ -206,6 +217,13 @@ void mpeg2_thread_pool_enqueue (thread_pool_t * pool,
 	    pool->free_tasks = task->next;
 	else
 	    task = (task_t *) malloc (sizeof(task_t));
+
+	if (!task) {
+	    /* out of memory: run the task on the calling thread */
+	    LeaveCriticalSection (&(pool->queue_lock));
+	    task_func (param);
+	    return;
+	}
 
 	task->task_func = task_func;
 	task->abort_func = abort_func;
