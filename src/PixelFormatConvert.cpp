@@ -781,23 +781,27 @@ bool YUVToRGBConverter::Convert(
 		uint8_t *v = m_pBuffer + PlaneSize;
 
 		if (fProgressive) {
-			UpsampleI420pToI422(
-				pSrcFrameBuffer->m_Width, pSrcFrameBuffer->m_Height,
-				u, RowBytes,
-				pSrcFrameBuffer->m_Buffer[1], pSrcFrameBuffer->m_PitchC);
-			UpsampleI420pToI422(
-				pSrcFrameBuffer->m_Width, pSrcFrameBuffer->m_Height,
-				v, RowBytes,
-				pSrcFrameBuffer->m_Buffer[2], pSrcFrameBuffer->m_PitchC);
+			if (!UpsampleI420pToI422(
+					pSrcFrameBuffer->m_Width, pSrcFrameBuffer->m_Height,
+					u, RowBytes,
+					pSrcFrameBuffer->m_Buffer[1], pSrcFrameBuffer->m_PitchC)
+					|| !UpsampleI420pToI422(
+					pSrcFrameBuffer->m_Width, pSrcFrameBuffer->m_Height,
+					v, RowBytes,
+					pSrcFrameBuffer->m_Buffer[2], pSrcFrameBuffer->m_PitchC)) {
+				return false;
+			}
 		} else {
-			UpsampleI420iToI422(
-				pSrcFrameBuffer->m_Width, pSrcFrameBuffer->m_Height,
-				u, RowBytes,
-				pSrcFrameBuffer->m_Buffer[1], pSrcFrameBuffer->m_PitchC);
-			UpsampleI420iToI422(
-				pSrcFrameBuffer->m_Width, pSrcFrameBuffer->m_Height,
-				v, RowBytes,
-				pSrcFrameBuffer->m_Buffer[2], pSrcFrameBuffer->m_PitchC);
+			if (!UpsampleI420iToI422(
+					pSrcFrameBuffer->m_Width, pSrcFrameBuffer->m_Height,
+					u, RowBytes,
+					pSrcFrameBuffer->m_Buffer[1], pSrcFrameBuffer->m_PitchC)
+					|| !UpsampleI420iToI422(
+					pSrcFrameBuffer->m_Width, pSrcFrameBuffer->m_Height,
+					v, RowBytes,
+					pSrcFrameBuffer->m_Buffer[2], pSrcFrameBuffer->m_PitchC)) {
+				return false;
+			}
 		}
 
 		return PixelCopyI422ToRGB(
