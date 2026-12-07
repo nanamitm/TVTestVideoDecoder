@@ -296,7 +296,7 @@ bool UpsampleI420pToI422(
 	uint8_t * restrict pDst, ptrdiff_t DstPitch,
 	const uint8_t * restrict pSrc, ptrdiff_t SrcPitch)
 {
-	if (Width <= 0 || Height <= 0 || !pDst || !pSrc)
+	if (Width <= 0 || (Width & 1) || Height < 2 || (Height & 1) || !pDst || !pSrc)
 		return false;
 
 	const int HalfWidth = Width >> 1;
@@ -419,7 +419,7 @@ bool UpsampleI420iToI422(
 	uint8_t * restrict pDst, ptrdiff_t DstPitch,
 	const uint8_t * restrict pSrc, ptrdiff_t SrcPitch)
 {
-	if (Width <= 0 || Height <= 0 || !pDst || !pSrc)
+	if (Width <= 0 || (Width & 1) || Height < 4 || (Height & 3) || !pDst || !pSrc)
 		return false;
 
 	const int HalfWidth = Width >> 1;
@@ -781,23 +781,27 @@ bool YUVToRGBConverter::Convert(
 		uint8_t *v = m_pBuffer + PlaneSize;
 
 		if (fProgressive) {
-			UpsampleI420pToI422(
-				pSrcFrameBuffer->m_Width, pSrcFrameBuffer->m_Height,
-				u, RowBytes,
-				pSrcFrameBuffer->m_Buffer[1], pSrcFrameBuffer->m_PitchC);
-			UpsampleI420pToI422(
-				pSrcFrameBuffer->m_Width, pSrcFrameBuffer->m_Height,
-				v, RowBytes,
-				pSrcFrameBuffer->m_Buffer[2], pSrcFrameBuffer->m_PitchC);
+			if (!UpsampleI420pToI422(
+					pSrcFrameBuffer->m_Width, pSrcFrameBuffer->m_Height,
+					u, RowBytes,
+					pSrcFrameBuffer->m_Buffer[1], pSrcFrameBuffer->m_PitchC)
+					|| !UpsampleI420pToI422(
+					pSrcFrameBuffer->m_Width, pSrcFrameBuffer->m_Height,
+					v, RowBytes,
+					pSrcFrameBuffer->m_Buffer[2], pSrcFrameBuffer->m_PitchC)) {
+				return false;
+			}
 		} else {
-			UpsampleI420iToI422(
-				pSrcFrameBuffer->m_Width, pSrcFrameBuffer->m_Height,
-				u, RowBytes,
-				pSrcFrameBuffer->m_Buffer[1], pSrcFrameBuffer->m_PitchC);
-			UpsampleI420iToI422(
-				pSrcFrameBuffer->m_Width, pSrcFrameBuffer->m_Height,
-				v, RowBytes,
-				pSrcFrameBuffer->m_Buffer[2], pSrcFrameBuffer->m_PitchC);
+			if (!UpsampleI420iToI422(
+					pSrcFrameBuffer->m_Width, pSrcFrameBuffer->m_Height,
+					u, RowBytes,
+					pSrcFrameBuffer->m_Buffer[1], pSrcFrameBuffer->m_PitchC)
+					|| !UpsampleI420iToI422(
+					pSrcFrameBuffer->m_Width, pSrcFrameBuffer->m_Height,
+					v, RowBytes,
+					pSrcFrameBuffer->m_Buffer[2], pSrcFrameBuffer->m_PitchC)) {
+				return false;
+			}
 		}
 
 		return PixelCopyI422ToRGB(
