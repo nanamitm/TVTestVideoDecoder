@@ -100,10 +100,11 @@ static unsigned int __stdcall worker_thread (void * param)
 	}
 	task = pool->queue_head;
 	pool->queue_head = task->next;
-	if (!pool->queue_head)
+	if (!pool->queue_head) {
 	    pool->queue_tail = NULL;
+	    ResetEvent (pool->queue_event);
+	}
 	++(pool->busy_count);
-	ResetEvent (pool->queue_event);
 	LeaveCriticalSection (&(pool->queue_lock));
 
 	task->task_func (task->param);
@@ -160,11 +161,15 @@ void mpeg2_thread_pool_close (thread_pool_t * pool)
 
 	mpeg2_thread_pool_abort (pool);
 
+	EnterCriticalSection (&(pool->queue_lock));
 	pool->stop = 1;
 	SetEvent (pool->queue_event);
+	LeaveCriticalSection (&(pool->queue_lock));
 	for (i = 0; i < pool->num_threads; i++) {
-	    WaitForSingleObject (pool->threads[i].handle, INFINITE);
-	    CloseHandle (pool->threads[i].handle);
+	    if (pool->threads[i].handle) {
+		WaitForSingleObject (pool->threads[i].handle, INFINITE);
+		CloseHandle (pool->threads[i].handle);
+	    }
 	}
 	free (pool->threads);
 
@@ -174,6 +179,11 @@ void mpeg2_thread_pool_close (thread_pool_t * pool)
 	    free (task);
 	    task = next;
 	}
+
+	if (pool->queue_event)
+	    CloseHandle (pool->queue_event);
+	if (pool->finished_event)
+	    CloseHandle (pool->finished_event);
 
 	DeleteCriticalSection (&(pool->queue_lock));
 
