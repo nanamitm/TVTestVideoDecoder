@@ -106,7 +106,7 @@ HRESULT CFrameCapture::FrameCaptureCallback(const CMpeg2Decoder *pDecoder, const
 		FrameInfo.Flags |= TVTVIDEODEC_FRAME_TYPE_B;
 
 	const mpeg2_info_t *info = pDecoder->GetMpeg2Info();
-	if (info && (info->sequence->flags & SEQ_FLAG_COLOUR_DESCRIPTION)) {
+	if (info && info->sequence && (info->sequence->flags & SEQ_FLAG_COLOUR_DESCRIPTION)) {
 		FrameInfo.ColorDescription.Flags = TVTVIDEODEC_COLOR_DESCRIPTION_PRESENT;
 		FrameInfo.ColorDescription.ColorPrimaries = info->sequence->colour_primaries;
 		FrameInfo.ColorDescription.MatrixCoefficients = info->sequence->matrix_coefficients;
@@ -123,8 +123,8 @@ HRESULT CFrameCapture::FrameCaptureCallback(const CMpeg2Decoder *pDecoder, const
 		pOutFrameBuffer = pFrameBuffer;
 	} else if (m_FrameCaptureSubtype == MEDIASUBTYPE_RGB24 || m_FrameCaptureSubtype == MEDIASUBTYPE_RGB32) {
 		if (m_MatrixCoefficients != FrameInfo.ColorDescription.MatrixCoefficients) {
-			m_YUVToRGBConverter.InitializeMPEG2(m_MatrixCoefficients);
 			m_MatrixCoefficients = FrameInfo.ColorDescription.MatrixCoefficients;
+			m_YUVToRGBConverter.InitializeMPEG2(m_MatrixCoefficients);
 		}
 		if (!m_RGBFrameBuffer.Allocate(pFrameBuffer->m_Width, pFrameBuffer->m_Height, m_FrameCaptureSubtype)) {
 			return E_OUTOFMEMORY;
