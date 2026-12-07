@@ -1847,6 +1847,8 @@ HRESULT CTVTestVideoDecoder::PropertyBag_Write(LPCOLESTR pszPropName, VARIANT *p
 		hr = E_INVALIDARG;
 	}
 
+	::VariantClear(&Var);
+
 	return hr;
 }
 
