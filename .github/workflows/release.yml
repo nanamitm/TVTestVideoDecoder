@@ -1,0 +1,75 @@
+name: Release
+
+# Push a tag such as v0.4.0 or v0.4.0-beta5 to build the binaries and publish
+# a GitHub release with TVTestVideoDecoder_<version>_bin.zip.
+# Tags containing "-" are published as pre-releases.
+# Running it manually only builds the package and keeps it as an artifact.
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-latest
+    strategy:
+      matrix:
+        platform: [x64, Win32]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: microsoft/setup-msbuild@v3
+      - name: Build
+        run: msbuild src\TVTestVideoDecoder.sln -m -nologo -v:m -p:Configuration=Release -p:Platform=${{ matrix.platform }}
+      - uses: actions/upload-artifact@v7
+        with:
+          name: ax-${{ matrix.platform }}
+          path: src/${{ matrix.platform }}/Release/TVTestVideoDecoder.ax
+          if-no-files-found: error
+
+  package:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with:
+          path: build
+      - name: Decide version
+        id: version
+        run: |
+          if [ "$GITHUB_REF_TYPE" = tag ]; then
+            version="${GITHUB_REF_NAME#v}"
+          else
+            version="dev-${GITHUB_SHA::7}"
+          fi
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+      - name: Make package
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: >
+          python3 tools/make-release-package.py --version "$VERSION"
+          --x86 build/ax-Win32/TVTestVideoDecoder.ax
+          --x64 build/ax-x64/TVTestVideoDecoder.ax
+          --output dist
+      - uses: actions/upload-artifact@v7
+        with:
+          name: release-package
+          path: dist/*.zip
+          if-no-files-found: error
+      - name: Create release
+        if: github.ref_type == 'tag'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          args=()
+          case "$TAG" in *-*) args+=(--prerelease) ;; esac
+          gh release create "$TAG" dist/*.zip --repo "$GITHUB_REPOSITORY" \
+            --verify-tag --title "ver.$VERSION" --generate-notes "${args[@]}"
