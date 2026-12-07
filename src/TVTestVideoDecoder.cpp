@@ -264,8 +264,10 @@ HRESULT CTVTestVideoDecoder::InitDecode(bool fPutSequenceHeader)
 	if (!m_pDecoder) {
 		if (m_fD3D11Decode && !m_fForceSoftwareDecoder) {
 			CMpeg2DecoderD3D11 *pDecoder = DNew_nothrow CMpeg2DecoderD3D11;
-			pDecoder->SetFrameQueueSize(m_NumQueueFrames);
-			m_pDecoder = pDecoder;
+			if (pDecoder) {
+				pDecoder->SetFrameQueueSize(m_NumQueueFrames);
+				m_pDecoder = pDecoder;
+			}
 		} else {
 			m_pDecoder = DNew_nothrow CMpeg2Decoder;
 		}
@@ -474,9 +476,9 @@ DWORD CTVTestVideoDecoder::GetVideoInfoControlFlags() const
 	fmt->VideoTransferFunction = DXVA2_VideoTransFunc_22_709;
 #endif
 
-	const mpeg2_info_t *pInfo = m_pDecoder->GetMpeg2Info();
+	const mpeg2_info_t *pInfo = m_pDecoder ? m_pDecoder->GetMpeg2Info() : nullptr;
 
-	if (pInfo) {
+	if (pInfo && pInfo->sequence) {
 		const mpeg2_sequence_t *sequence = pInfo->sequence;
 
 		if (sequence->flags & SEQ_FLAG_COLOUR_DESCRIPTION) {
@@ -977,7 +979,7 @@ HRESULT CTVTestVideoDecoder::DeliverFrame(const CFrameBuffer *pFrameBuffer)
 	}
 
 DeliverEnd:
-	pOutSample->Release();
+	SafeRelease(pOutSample);
 
 	return hr;
 }
@@ -1153,9 +1155,11 @@ HRESULT CTVTestVideoDecoder::CheckInputType(const CMediaType *mtIn)
 				Sync = (Sync << 8) | (*p++);
 				if ((Sync & 0xffffff00) == 0x00000100) {
 					if ((Sync & 0xff) == 0xb5) {	// sequence extension
-						BYTE ChromaFormat = (p[1] & 0x06) >> 1;
-						if (ChromaFormat >= 2) {	// 4:2:0 only
-							return VFW_E_TYPE_NOT_ACCEPTED;
+						if (Size >= 3) {
+							BYTE ChromaFormat = (p[1] & 0x06) >> 1;
+							if (ChromaFormat >= 2) {	// 4:2:0 only
+								return VFW_E_TYPE_NOT_ACCEPTED;
+							}
 						}
 						break;
 					}
@@ -1201,8 +1205,10 @@ HRESULT CTVTestVideoDecoder::CompleteConnect(PIN_DIRECTION direction, IPin *pRec
 			m_cBuffers = 8;
 		} else if (m_fD3D11Decode && !m_fForceSoftwareDecoder) {
 			CMpeg2DecoderD3D11 *pDecoder = DNew_nothrow CMpeg2DecoderD3D11;
-			pDecoder->SetFrameQueueSize(m_NumQueueFrames);
-			m_pDecoder = pDecoder;
+			if (pDecoder) {
+				pDecoder->SetFrameQueueSize(m_NumQueueFrames);
+				m_pDecoder = pDecoder;
+			}
 			m_cBuffers = 1;
 		} else {
 			m_pDecoder = DNew_nothrow CMpeg2Decoder;
@@ -1931,6 +1937,9 @@ STDMETHODIMP CMpeg2DecoderInputPin::Set(
 		switch (Id) {
 		case AM_RATE_SimpleRateChange:
 			{
+				if (!pPropertyData || DataLength < sizeof(AM_SimpleRateChange)) {
+					return E_POINTER;
+				}
 				AM_SimpleRateChange *p = static_cast<AM_SimpleRateChange*>(pPropertyData);
 				if (!m_CorrectTS) {
 					return E_PROP_ID_UNSUPPORTED;
@@ -1942,6 +1951,9 @@ STDMETHODIMP CMpeg2DecoderInputPin::Set(
 
 		case AM_RATE_UseRateVersion:
 			{
+				if (!pPropertyData || DataLength < sizeof(WORD)) {
+					return E_POINTER;
+				}
 				WORD *p = static_cast<WORD*>(pPropertyData);
 				if (*p > 0x0101) {
 					return E_PROP_ID_UNSUPPORTED;
@@ -1951,6 +1963,9 @@ STDMETHODIMP CMpeg2DecoderInputPin::Set(
 
 		case AM_RATE_CorrectTS:
 			{
+				if (!pPropertyData || DataLength < sizeof(LONG)) {
+					return E_POINTER;
+				}
 				LONG *p = static_cast<LONG*>(pPropertyData);
 				m_CorrectTS = *p;
 			}
@@ -2033,6 +2048,8 @@ STDMETHODIMP CMpeg2DecoderInputPin::Get(
 
 STDMETHODIMP CMpeg2DecoderInputPin::QuerySupported(REFGUID PropSet, ULONG Id, ULONG *pTypeSupport)
 {
+	CheckPointer(pTypeSupport, E_POINTER);
+
 	if (PropSet == AM_KSPROPSETID_TSRateChange) {
 		switch (Id) {
 		case AM_RATE_SimpleRateChange:
