@@ -490,14 +490,14 @@ HRESULT CBaseVideoFilter::ConfigureDXVA2(IPin *pPin)
 			DBG_ERROR(TEXT("OpenDeviceHandle() failed (%x)"), hr);
 		}
 #endif
-
-		pGetService->Release();
 	}
 #ifdef _DEBUG
 	else {
 		DBG_ERROR(TEXT("Acquiring IDirect3DDeviceManager9 failed (%x)"), hr);
 	}
 #endif
+
+	pGetService->Release();
 
 	if (SUCCEEDED(hr)) {
 		hr = OnDXVA2Connect(pPin);
