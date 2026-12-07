@@ -699,6 +699,7 @@ HRESULT CMpeg2DecoderD3D11::CommitBuffers(ID3D11VideoContext *pVideoContext)
 		return hr;
 	}
 	if (BufferSize < sizeof(DXVA_PictureParameters)) {
+		pVideoContext->ReleaseDecoderBuffer(pVideoDecoder, D3D11_VIDEO_DECODER_BUFFER_PICTURE_PARAMETERS);
 		return E_FAIL;
 	}
 	GetPictureParams(&m_PictureParams);
@@ -710,6 +711,7 @@ HRESULT CMpeg2DecoderD3D11::CommitBuffers(ID3D11VideoContext *pVideoContext)
 		return hr;
 	}
 	if (BufferSize < sizeof(DXVA_QmatrixData)) {
+		pVideoContext->ReleaseDecoderBuffer(pVideoDecoder, D3D11_VIDEO_DECODER_BUFFER_INVERSE_QUANTIZATION_MATRIX);
 		return E_FAIL;
 	}
 	GetQmatrixData(&m_Qmatrix);
@@ -721,6 +723,7 @@ HRESULT CMpeg2DecoderD3D11::CommitBuffers(ID3D11VideoContext *pVideoContext)
 		return hr;
 	}
 	if (BufferSize < m_SliceDataSize) {
+		pVideoContext->ReleaseDecoderBuffer(pVideoDecoder, D3D11_VIDEO_DECODER_BUFFER_BITSTREAM);
 		return E_FAIL;
 	}
 	memcpy(pBuffer, m_pSliceBuffer, m_SliceDataSize);
@@ -731,6 +734,7 @@ HRESULT CMpeg2DecoderD3D11::CommitBuffers(ID3D11VideoContext *pVideoContext)
 		return hr;
 	}
 	if (BufferSize < m_SliceCount * sizeof(DXVA_SliceInfo)) {
+		pVideoContext->ReleaseDecoderBuffer(pVideoDecoder, D3D11_VIDEO_DECODER_BUFFER_SLICE_CONTROL);
 		return E_FAIL;
 	}
 	memcpy(pBuffer, m_SliceInfo, m_SliceCount * sizeof(DXVA_SliceInfo));

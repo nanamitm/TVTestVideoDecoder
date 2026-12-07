@@ -588,6 +588,7 @@ HRESULT CMpeg2DecoderDXVA2::CommitBuffers()
 		return hr;
 	}
 	if (BufferSize < sizeof(DXVA_PictureParameters)) {
+		m_VideoDecoder->ReleaseBuffer(DXVA2_PictureParametersBufferType);
 		return E_FAIL;
 	}
 	GetPictureParams(&m_PictureParams);
@@ -599,6 +600,7 @@ HRESULT CMpeg2DecoderDXVA2::CommitBuffers()
 		return hr;
 	}
 	if (BufferSize < sizeof(DXVA_QmatrixData)) {
+		m_VideoDecoder->ReleaseBuffer(DXVA2_InverseQuantizationMatrixBufferType);
 		return E_FAIL;
 	}
 	GetQmatrixData(&m_Qmatrix);
@@ -610,6 +612,7 @@ HRESULT CMpeg2DecoderDXVA2::CommitBuffers()
 		return hr;
 	}
 	if (BufferSize < m_SliceDataSize) {
+		m_VideoDecoder->ReleaseBuffer(DXVA2_BitStreamDateBufferType);
 		return E_FAIL;
 	}
 	memcpy(pBuffer, m_pSliceBuffer, m_SliceDataSize);
@@ -620,6 +623,7 @@ HRESULT CMpeg2DecoderDXVA2::CommitBuffers()
 		return hr;
 	}
 	if (BufferSize < m_SliceCount * sizeof(DXVA_SliceInfo)) {
+		m_VideoDecoder->ReleaseBuffer(DXVA2_SliceControlBufferType);
 		return E_FAIL;
 	}
 	memcpy(pBuffer, m_SliceInfo, m_SliceCount * sizeof(DXVA_SliceInfo));
