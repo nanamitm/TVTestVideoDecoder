@@ -68,10 +68,12 @@ template <typename T> void CopyCOMPointer(T *&dst, T *src)
 
 template <typename T> void MoveCOMPointer(T *&dst, T *&src)
 {
-	if ((dst != nullptr) && !AreCOMObjectsEqual(dst, src))
-		dst->Release();
-	dst = src;
-	src = nullptr;
+	if (&dst != &src) {
+		if (dst != nullptr)
+			dst->Release();
+		dst = src;
+		src = nullptr;
+	}
 }
 
 template<typename T> class COMPointer
