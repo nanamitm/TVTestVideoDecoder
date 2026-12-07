@@ -111,18 +111,20 @@ TVTVIDEODEC_EXPORT void CALLBACK UninstallW(
 	bool fSilent = false;
 
 	if (lpszCmdLine[0]) {
-		int ArgCount;
+		int ArgCount = 0;
 		LPWSTR *pArgs = ::CommandLineToArgvW(lpszCmdLine, &ArgCount);
 
-		for (int i = 0; i < ArgCount; i++) {
-			if (pArgs[i][0] == L'/' || pArgs[i][0] == L'-') {
-				if (::lstrcmpiW(pArgs[i] + 1, L"silent") == 0) {
-					fSilent = true;
+		if (pArgs != nullptr) {
+			for (int i = 0; i < ArgCount; i++) {
+				if (pArgs[i][0] == L'/' || pArgs[i][0] == L'-') {
+					if (::lstrcmpiW(pArgs[i] + 1, L"silent") == 0) {
+						fSilent = true;
+					}
 				}
 			}
-		}
 
-		::LocalFree(pArgs);
+			::LocalFree(pArgs);
+		}
 	}
 
 	LONG Result = ::RegDeleteKey(HKEY_CURRENT_USER, REGISTRY_KEY_NAME);
@@ -174,6 +176,7 @@ TVTVIDEODEC_EXPORT BOOL WINAPI TVTestVideoDecoder_GetInfo(TVTestVideoDecoderInfo
 TVTVIDEODEC_EXPORT HRESULT WINAPI TVTestVideoDecoder_CreateInstance(REFIID riid, void **ppObject)
 {
 	CheckPointer(ppObject, E_POINTER);
+	*ppObject = nullptr;
 
 	HRESULT hr = S_OK;
 	CUnknown *pObject;
@@ -183,7 +186,6 @@ TVTVIDEODEC_EXPORT HRESULT WINAPI TVTestVideoDecoder_CreateInstance(REFIID riid,
 	} else if (riid == __uuidof(ITVTestVideoFrameDecoder)) {
 		pObject = CTVTestVideoFrameDecoder::CreateInstance(nullptr, &hr);
 	} else {
-		*ppObject = nullptr;
 		return E_NOINTERFACE;
 	}
 
@@ -195,7 +197,11 @@ TVTVIDEODEC_EXPORT HRESULT WINAPI TVTestVideoDecoder_CreateInstance(REFIID riid,
 		return hr;
 	}
 
-	pObject->NonDelegatingQueryInterface(riid, ppObject);
+	hr = pObject->NonDelegatingQueryInterface(riid, ppObject);
+	if (FAILED(hr)) {
+		delete pObject;
+		return hr;
+	}
 
 	return S_OK;
 }
